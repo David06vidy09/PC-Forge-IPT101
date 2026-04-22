@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PC Forge Computer Shop</title>
+	<link rel="stylesheet" href="style.css">
+	<script defer src="script.js"></script>
+</head>
+<body>
+	<nav class="navbar">
+		<a href="index.html" class="logo logo-gradient" style="text-decoration:none;">PC Forge</a>
+		<div class="nav-toggle" aria-label="Open navigation" tabindex="0">
+			<span></span><span></span><span></span>
+		</div>
+		<ul class="nav-links nav-auth" data-nav-auth>
+			<li><a href="index.html#home" class="active">Home</a></li>
+			<li><a href="products.html">Products</a></li>
+			<li><a href="index.html#guide">Guide</a></li>
+			<li><a href="services.html">Services</a></li>
+			<li><a href="contact.html">Contact</a></li>
+			<li data-show="guest"><a href="login.html">Login</a></li>
+			<li data-show="user" style="display:none"><a href="profile.html">Profile</a></li>
+			<li data-show="user" style="display:none"><a href="#" id="nav-logout">Logout</a></li>
+		</ul>
+	</nav>
+
+	<header id="home" class="hero gradient-bg">
+		<h1>Build Your Dream PC With Us</h1>
+		<p>Your one-stop shop for custom computers, parts, and expert service. Experience the best in performance, value, and support.</p>
+		<a href="products.html" class="btn gradient-btn">Browse PC Parts</a>
+	</header>
+
+	<section>
+		<h2 class="section-title">Featured</h2>
+		<div class="card-grid">
+			<div class="card">
+				<div class="icon">🖥️</div>
+				<h3>Gaming PC</h3>
+				<p>High-performance custom builds for gaming enthusiasts.</p>
+				<div class="price">₱89,990</div>
+			</div>
+			<div class="card">
+				<div class="icon">🧩</div>
+				<h3>PC Parts</h3>
+				<p>Pick GPUs, RAM, storage, boards, cases, and PSUs—then track your build progress.</p>
+				<div class="price">From ₱2,150</div>
+				<a href="products.html" class="btn btn-small">Open Builder</a>
+			</div>
+			<div class="card">
+				<div class="icon">📘</div>
+				<h3>First-Time Builder?</h3>
+				<p>Read our beginner-friendly guide before you order parts.</p>
+				<a href="#guide" class="btn btn-small">Read the Guide</a>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<h2 class="section-title">Why Choose PC Forge?</h2>
+		<div class="why-choose">
+			<div class="reason">
+				<div class="icon">⚡</div>
+				<h4>Expert Advice</h4>
+				<p>Our team helps you pick the perfect parts and builds.</p>
+			</div>
+			<div class="reason">
+				<div class="icon">🔒</div>
+				<h4>Quality &amp; Warranty</h4>
+				<p>We use trusted brands and offer warranty on all builds.</p>
+			</div>
+			<div class="reason">
+				<div class="icon">💡</div>
+				<h4>Custom Solutions</h4>
+				<p>From gaming rigs to office PCs, we build to your needs.</p>
+			</div>
+			<div class="reason">
+				<div class="icon">🤝</div>
+				<h4>Friendly Support</h4>
+				<p>We’re here to help before and after your purchase.</p>
+			</div>
+		</div>
+	</section>
+
+	<section id="guide" class="guide-section">
+		<h2 class="section-title">How to Build a PC</h2>
+		<p class="guide-intro">New to building? Follow these steps in order. Take your time, keep screws organized, and touch a grounded metal part (or wear a strap) before handling parts.</p>
+		<div class="guide-steps">
+			<div class="guide-step">
+				<h3>Gather tools and workspace</h3>
+				<p>Use a large, clean surface. You’ll typically need a Phillips screwdriver (often PH2), zip ties, and good lighting. Keep small screws in cups or a magnetic tray so nothing rolls away.</p>
+			</div>
+			<div class="guide-step">
+				<h3>Install the CPU, RAM, and M.2 on the motherboard</h3>
+				<p>Outside the case, seat the CPU carefully (no force—align the triangle markers). Click RAM into the slots your manual recommends. If you have an M.2 SSD, install it now while access is easy.</p>
+			</div>
+			<div class="guide-step">
+				<h3>Mount the motherboard in the case</h3>
+				<p>Install the I/O shield, standoffs in the correct positions, then lower the board and secure it without overtightening screws.</p>
+			</div>
+			<div class="guide-step">
+				<h3>Install PSU, GPU, and storage</h3>
+				<p>Mount the power supply (fan orientation per case airflow). Add SATA drives if any. Install the graphics card in the top PCIe slot until it clicks, then connect PCIe power cables.</p>
+			</div>
+			<div class="guide-step">
+				<h3>Connect front panel and fans</h3>
+				<p>Route cables cleanly: front USB, audio, power switch, reset, and LEDs go to the labeled motherboard headers. Connect case fans to fan headers or a hub.</p>
+			</div>
+			<div class="guide-step">
+				<h3>Power and test</h3>
+				<p>Connect 24-pin ATX, CPU power, and GPU power. Double-check everything, then power on. Enter BIOS to confirm RAM speed and boot order, then install your operating system from a USB drive.</p>
+			</div>
+		</div>
+	</section>
+
+	<footer class="gradient-bg">
+		&copy; 2026 PC Forge Computer Shop. All rights reserved.
+	</footer>
+</body>
+</html>

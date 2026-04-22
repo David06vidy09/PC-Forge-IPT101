@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Products &amp; Builder | PC Forge</title>
+	<link rel="stylesheet" href="style.css">
+	<script defer src="script.js"></script>
+</head>
+<body>
+	<nav class="navbar">
+		<a href="index.html" class="logo logo-gradient" style="text-decoration:none;">PC Forge</a>
+		<div class="nav-toggle" aria-label="Open navigation" tabindex="0">
+			<span></span><span></span><span></span>
+		</div>
+		<ul class="nav-links nav-auth" data-nav-auth>
+			<li><a href="index.html">Home</a></li>
+			<li><a href="products.html" class="active">Products</a></li>
+			<li><a href="index.html#guide">Guide</a></li>
+			<li><a href="services.html">Services</a></li>
+			<li><a href="contact.html">Contact</a></li>
+			<li data-show="guest"><a href="login.html">Login</a></li>
+			<li data-show="user" style="display:none"><a href="profile.html">Profile</a></li>
+			<li data-show="user" style="display:none"><a href="#" id="nav-logout">Logout</a></li>
+		</ul>
+	</nav>
+
+	<main class="products-page">
+		<section class="builder-sticky" aria-label="PC build progress">
+			<div class="progress-meta">
+				<span id="progress-label">0 of 6 required parts selected</span>
+				<span id="progress-percent">0%</span>
+			</div>
+			<div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-wrap">
+				<div class="progress-bar-fill" id="progress-fill"></div>
+			</div>
+			<div class="builder-actions">
+				<button type="button" class="btn gradient-btn btn-add-build" id="btn-add-build" disabled>Add to cart</button>
+				<span class="builder-hint">Select one part per category (GPU, RAM, storage, motherboard, case, PSU), then use <strong>Add to cart</strong> for a quick simulated checkout.</span>
+			</div>
+		</section>
+
+		<div class="products-layout">
+			<div class="products-layout-main" id="categories-root"></div>
+			<aside class="build-summary-panel" id="build-summary" aria-live="polite" aria-label="Current build summary"></aside>
+		</div>
+
+		<section class="cart-section" id="cart">
+			<div class="cart-panel">
+				<h2>Your cart</h2>
+				<div id="cart-body"></div>
+			</div>
+		</section>
+	</main>
+
+	<div id="order-modal" class="modal" style="display: none" role="dialog" aria-labelledby="order-modal-heading" aria-modal="true">
+		<div class="modal-content">
+			<button type="button" class="close" id="order-modal-close" aria-label="Close">&times;</button>
+			<div id="order-modal-phase-form">
+				<h2 id="order-modal-heading" class="order-modal-title">Checkout (simulation)</h2>
+				<p class="order-modal-lead">No real payment or delivery—this is a demo only.</p>
+				<p class="order-modal-total" id="order-modal-build-total" aria-live="polite"></p>
+				<form id="order-sim-form">
+					<label for="order-sim-name">Name</label>
+					<input type="text" id="order-sim-name" name="name" autocomplete="name" placeholder="Your name">
+
+					<label for="order-sim-location">Location</label>
+					<input type="text" id="order-sim-location" name="location" autocomplete="address-level2" placeholder="City or full address">
+
+					<label for="order-sim-payment">Payment method</label>
+					<select id="order-sim-payment" name="payment">
+						<option value="cod">Cash on pickup</option>
+						<option value="gcash">GCash</option>
+						<option value="maya">Maya</option>
+						<option value="card">Credit / debit card</option>
+						<option value="bank">Bank transfer</option>
+					</select>
+
+					<button type="submit" class="btn gradient-btn order-submit-btn">Submit order</button>
+				</form>
+			</div>
+			<div id="order-sim-success" class="order-sim-success" style="display: none">
+				<h3>Order received</h3>
+				<p>Thank you! Your parts are in the cart below. This was a demo—no real charge or shipment.</p>
+			</div>
+		</div>
+	</div>
+
+	<footer class="gradient-bg">
+		&copy; 2026 PC Forge Computer Shop. All rights reserved.
+	</footer>
+
+	<script>
+(function () {
+	var REQUIRED = ['gpu', 'ram', 'storage', 'motherboard', 'case', 'psu'];
+	var LABELS = {
+		gpu: 'GPU',
+		ram: 'RAM',
+		storage: 'Storage',
+		motherboard: 'Motherboard',
+		case: 'Case',
+		psu: 'PSU',
+	};
+
+	var CATEGORIES = [
+		{
+			key: 'gpu',
+			title: 'GPU',
+			items: [
+				{ id: 'gpu-asus-4070', name: 'ASUS Dual GeForce RTX 4070', desc: '12GB GDDR6X, dual-fan, ideal for 1440p gaming.', price: 35990 },
+				{ id: 'gpu-msi-7700', name: 'MSI Radeon RX 7700 XT Mech', desc: '12GB GDDR6, strong 1440p performance.', price: 24500 },
+				{ id: 'gpu-gb-4060', name: 'Gigabyte RTX 4060 Windforce OC', desc: '8GB GDDR6, compact dual-fan for 1080p high FPS.', price: 18990 },
+				{ id: 'gpu-palit-4080', name: 'Palit GeForce RTX 4080 GamingPro', desc: '16GB, triple-fan cooler for 4K and creators.', price: 68990 },
+				{ id: 'gpu-zotac-3060', name: 'ZOTAC Gaming RTX 3060 Twin Edge', desc: '12GB GDDR6, efficient 1080p/1440p workhorse.', price: 13950 },
+				{ id: 'gpu-sapp-7600', name: 'Sapphire Pulse RX 7600', desc: '8GB GDDR6, great esports and 1080p ultra.', price: 14990 },
+				{ id: 'gpu-inno4070s', name: 'Inno3D RTX 4070 SUPER Twin X2', desc: '12GB, slim 2-slot design with strong cooling.', price: 41990 },
+			],
+		},
+		{
+			key: 'ram',
+			title: 'RAM',
+			items: [
+				{ id: 'ram-corsair-32', name: 'Corsair Vengeance 32GB (2×16) DDR5', desc: '6000MHz kit for modern AMD/Intel platforms.', price: 8490 },
+				{ id: 'ram-king-16', name: 'Kingston FURY Beast 16GB DDR4', desc: '3200MHz single kit—great budget upgrade.', price: 2890 },
+				{ id: 'ram-gskill-32', name: 'G.Skill Trident Z5 RGB 32GB DDR5', desc: '6400MHz EXPO/XMP tuned for performance builds.', price: 10290 },
+				{ id: 'ram-team-16', name: 'Teamgroup T-Force Delta RGB 16GB DDR5', desc: '5600MHz, stylish heat spreader.', price: 3290 },
+				{ id: 'ram-crucial-32d4', name: 'Crucial Pro 32GB (2×16) DDR4', desc: '3200MHz, plug-and-play reliability.', price: 5490 },
+				{ id: 'ram-adata-64', name: 'ADATA XPG Lancer 64GB (2×32) DDR5', desc: '6000MHz for heavy multitasking and content work.', price: 18990 },
+				{ id: 'ram-fury-renegade', name: 'Kingston FURY Renegade 32GB DDR5', desc: '7200MHz low-latency kit for enthusiasts.', price: 11490 },
+			],
+		},
+		{
+			key: 'storage',
+			title: 'Storage',
+			items: [
+				{ id: 'stor-990-1tb', name: 'Samsung 990 PRO 1TB NVMe', desc: 'PCIe 4.0 speed for OS, games, and projects.', price: 7250 },
+				{ id: 'stor-wd-500', name: 'WD Blue SN580 500GB NVMe', desc: 'Reliable everyday SSD with solid value.', price: 2190 },
+				{ id: 'stor-p3-2tb', name: 'Crucial P3 Plus 2TB NVMe', desc: 'PCIe 4.0 QLC, roomy game library drive.', price: 7490 },
+				{ id: 'stor-fc530-1tb', name: 'Seagate FireCuda 530 1TB NVMe', desc: 'High endurance, great for sustained writes.', price: 8990 },
+				{ id: 'stor-nv3-1tb', name: 'Kingston NV3 1TB NVMe', desc: 'PCIe 4.0 balance of speed and affordability.', price: 3590 },
+				{ id: 'stor-mp44l-2tb', name: 'Teamgroup MP44L 2TB NVMe', desc: 'Low-profile heatsink-friendly M.2.', price: 6590 },
+				{ id: 'stor-sn850x-2tb', name: 'WD Black SN850X 2TB NVMe', desc: 'Top-tier speeds for OS and large games.', price: 11290 },
+			],
+		},
+		{
+			key: 'motherboard',
+			title: 'Motherboard',
+			items: [
+				{ id: 'mb-asus-b650', name: 'ASUS TUF Gaming B650-PLUS WiFi', desc: 'AM5, PCIe 5.0 M.2, WiFi 6—ready for Ryzen.', price: 12900 },
+				{ id: 'mb-msi-b760', name: 'MSI MAG B760M Mortar WiFi', desc: 'mATX Intel board with DDR5 and WiFi 6E.', price: 9450 },
+				{ id: 'mb-gb-b650-elite', name: 'Gigabyte B650 AORUS ELITE AX', desc: 'AM5, strong VRM, WiFi 6E, multiple M.2 slots.', price: 14990 },
+				{ id: 'mb-asrock-b760-sl', name: 'ASRock B760M Steel Legend WiFi', desc: 'DDR5, Polychrome RGB, PCIe 5.0 x16 primary.', price: 8890 },
+				{ id: 'mb-asus-x670e', name: 'ASUS ROG STRIX X670E-F Gaming WiFi', desc: 'Premium AM5, PCIe 5.0 GPU + storage paths.', price: 28990 },
+				{ id: 'mb-msi-z790p', name: 'MSI PRO Z790-P WiFi', desc: 'DDR5 Intel 13th/14th Gen, PCIe 5.0 ready.', price: 16990 },
+				{ id: 'mb-asrock-b550m', name: 'ASRock B550M Pro4', desc: 'Budget AM4 mATX with dual M.2 and solid VRM.', price: 6490 },
+			],
+		},
+		{
+			key: 'case',
+			title: 'Case',
+			items: [
+				{ id: 'case-nzxt-h5', name: 'NZXT H5 Flow RGB', desc: 'Mesh airflow mid-tower with tempered glass.', price: 5290 },
+				{ id: 'case-fractal-north', name: 'Fractal Design North', desc: 'Wood-accent front, excellent airflow.', price: 6990 },
+				{ id: 'case-lian-o11', name: 'Lian Li O11 Dynamic EVO', desc: 'Dual-chamber showcase, radiator friendly.', price: 8990 },
+				{ id: 'case-cm-td500', name: 'Cooler Master TD500 Mesh V2', desc: 'ARGB fans included, fine front mesh intake.', price: 5490 },
+				{ id: 'case-corsair-4000d', name: 'Corsair 4000D Airflow', desc: 'Clean cable routing, popular mid-tower.', price: 6290 },
+				{ id: 'case-phanteks-g360a', name: 'Phanteks Eclipse G360A', desc: 'Mesh front, great GPU clearance.', price: 5990 },
+				{ id: 'case-montech-sky2', name: 'Montech Sky Two', desc: 'Panoramic glass, modern dual-chamber layout.', price: 4790 },
+			],
+		},
+		{
+			key: 'psu',
+			title: 'PSU',
+			items: [
+				{ id: 'psu-corsair-850', name: 'Corsair RM850e (850W) Gold', desc: 'Fully modular, quiet, ATX 3.0 friendly.', price: 6200 },
+				{ id: 'psu-cm-750', name: 'Cooler Master MWE Gold 750W V2', desc: 'Semi-modular, dependable mid-tier supply.', price: 4350 },
+				{ id: 'psu-seasonic-850', name: 'Seasonic Focus GX-850 Gold', desc: '850W fully modular, compact length.', price: 7850 },
+				{ id: 'psu-fsp-hydro', name: 'FSP Hydro GT Pro 850W Gold', desc: 'ATX 3.0 native 12VHPWR option, quiet fan.', price: 5390 },
+				{ id: 'psu-bq-sp12', name: 'be quiet! Straight Power 12 750W', desc: '80+ Platinum efficiency, very low noise.', price: 8990 },
+				{ id: 'psu-tt-gf3', name: 'Thermaltake Toughpower GF3 1000W', desc: 'ATX 3.0, PCIe 5.0 ready for high-end GPUs.', price: 10990 },
+				{ id: 'psu-ss-sfx750', name: 'SilverStone SX750 Platinum SFX', desc: 'Compact SFX for small-form-factor builds.', price: 9590 },
+			],
+		},
+	];
+
+	function esc(s) {
+		return String(s == null ? '' : s)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function getBuild() {
+		return window.PCForge.getBuild();
+	}
+	function setBuild(b) {
+		window.PCForge.setBuild(b);
+	}
+	function getCart() {
+		return window.PCForge.getCart();
+	}
+	function setCart(c) {
+		window.PCForge.setCart(c);
+	}
+
+	function countSelected(build) {
+		return REQUIRED.filter(function (k) {
+			return build[k] && build[k].id;
+		}).length;
+	}
+
+	function computeBuildSubtotal(build) {
+		var t = 0;
+		REQUIRED.forEach(function (key) {
+			var p = build[key];
+			if (p && p.id) t += Number(p.price) || 0;
+		});
+		return t;
+	}
+
+	function syncBuildSummary() {
+		var el = document.getElementById('build-summary');
+		if (!el) return;
+		var build = getBuild();
+		var total = 0;
+		var items = REQUIRED.map(function (key) {
+			var p = build[key];
+			var lab = LABELS[key];
+			if (p && p.id) {
+				var pr = Number(p.price) || 0;
+				total += pr;
+				return (
+					'<li class="build-summary-item">' +
+					'<span class="sum-cat">' +
+					esc(lab) +
+					'</span>' +
+					'<span class="sum-name">' +
+					esc(p.name) +
+					'</span>' +
+					'<span class="sum-price">' +
+					window.PCForge.formatPeso(pr) +
+					'</span></li>'
+				);
+			}
+			return (
+				'<li class="build-summary-item is-pending">' +
+				'<span class="sum-cat">' +
+				esc(lab) +
+				'</span>' +
+				'<span class="sum-pending">Not selected</span>' +
+				'<span class="sum-price">—</span></li>'
+			);
+		}).join('');
+		el.innerHTML =
+			'<div class="build-summary-inner">' +
+			'<h3 class="build-summary-title">Live build</h3>' +
+			'<ul class="build-summary-list">' +
+			items +
+			'</ul>' +
+			'<div class="build-summary-total">' +
+			'<span>Build subtotal</span>' +
+			'<strong>' +
+			window.PCForge.formatPeso(total) +
+			'</strong></div></div>';
+	}
+
+	function updateProgressUI() {
+		var build = getBuild();
+		var n = countSelected(build);
+		var pct = Math.round((n / REQUIRED.length) * 100);
+		document.getElementById('progress-label').textContent =
+			n + ' of ' + REQUIRED.length + ' required parts selected';
+		document.getElementById('progress-percent').textContent = pct + '%';
+		var fill = document.getElementById('progress-fill');
+		var wrap = document.getElementById('progress-wrap');
+		fill.style.width = pct + '%';
+		wrap.setAttribute('aria-valuenow', String(pct));
+		var btn = document.getElementById('btn-add-build');
+		btn.disabled = n !== REQUIRED.length;
+		syncBuildSummary();
+	}
+
+	function renderCategories() {
+		var build = getBuild();
+		var root = document.getElementById('categories-root');
+		root.innerHTML = '';
+		CATEGORIES.forEach(function (cat) {
+			var section = document.createElement('section');
+			section.className = 'category-block';
+			section.id = 'cat-' + cat.key;
+			var head = document.createElement('div');
+			head.className = 'category-head';
+			head.innerHTML =
+				'<h2><span class="cat-label">' +
+				cat.title +
+				'</span></h2><span class="scroll-hint" aria-hidden="true">Swipe / scroll →</span>';
+			var rowOuter = document.createElement('div');
+			rowOuter.className = 'part-row-outer';
+			var scroller = document.createElement('div');
+			scroller.className = 'part-row';
+			scroller.setAttribute('data-cat', cat.key);
+			cat.items.forEach(function (item) {
+				var sel = build[cat.key] && build[cat.key].id === item.id;
+				var card = document.createElement('article');
+				card.className = 'part-card' + (sel ? ' selected' : '');
+				card.setAttribute('role', 'button');
+				card.setAttribute('tabindex', '0');
+				card.setAttribute('aria-pressed', sel ? 'true' : 'false');
+				card.innerHTML =
+					'<h3>' +
+					esc(item.name) +
+					'</h3>' +
+					'<p>' +
+					esc(item.desc) +
+					'</p>' +
+					'<div class="price">' +
+					window.PCForge.formatPeso(item.price) +
+					'</div>';
+				card.addEventListener('click', function () {
+					var b = getBuild();
+					b[cat.key] = { id: item.id, name: item.name, price: item.price, category: cat.key };
+					setBuild(b);
+					renderCategories();
+					updateProgressUI();
+				});
+				card.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						card.click();
+					}
+				});
+				scroller.appendChild(card);
+			});
+			rowOuter.appendChild(scroller);
+			section.appendChild(head);
+			section.appendChild(rowOuter);
+			root.appendChild(section);
+		});
+	}
+
+	function renderCart() {
+		var cart = getCart();
+		var el = document.getElementById('cart-body');
+		if (!cart.length) {
+			el.innerHTML =
+				'<p class="cart-empty">Your cart is empty. When all six categories are filled, use <strong>Add to cart</strong> to add your build.</p>';
+			return;
+		}
+		var rows = cart
+			.map(function (line, idx) {
+				return (
+					'<tr>' +
+					'<td>' +
+					esc(line.name) +
+					'<div class="cart-cat-note">' +
+					esc(line.category || '') +
+					'</div></td>' +
+					'<td>' +
+					window.PCForge.formatPeso(line.price) +
+					'</td>' +
+					'<td><span class="cart-qty">' +
+					'<button type="button" class="qty-dec" data-cart-dec="' +
+					idx +
+					'" aria-label="Decrease quantity"' +
+					(line.qty <= 1 ? ' disabled' : '') +
+					'>−</button>' +
+					'<span>' +
+					line.qty +
+					'</span>' +
+					'<button type="button" class="qty-inc" data-cart-inc="' +
+					idx +
+					'" aria-label="Increase quantity">+</button>' +
+					'</span></td>' +
+					'<td>' +
+					window.PCForge.formatPeso(window.PCForge.cartLineTotal(line)) +
+					'</td>' +
+					'<td><button type="button" class="cart-remove" data-cart-remove="' +
+					idx +
+					'">Remove</button></td>' +
+					'</tr>'
+				);
+			})
+			.join('');
+		el.innerHTML =
+			'<table class="cart-table" aria-label="Shopping cart">' +
+			'<thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>' +
+			'<tbody>' +
+			rows +
+			'</tbody></table>' +
+			'<div class="cart-total-row"><span>Total</span><span>' +
+			window.PCForge.formatPeso(window.PCForge.cartGrandTotal()) +
+			'</span></div>';
+	}
+
+	function commitBuildToCart() {
+		var build = getBuild();
+		if (countSelected(build) < REQUIRED.length) return;
+		var cart = getCart().slice();
+		REQUIRED.forEach(function (key) {
+			var p = build[key];
+			if (!p || !p.id) return;
+			var existing = cart.find(function (l) {
+				return l.id === p.id;
+			});
+			if (existing) existing.qty += 1;
+			else
+				cart.push({
+					id: p.id,
+					name: p.name,
+					price: p.price,
+					category: key,
+					qty: 1,
+				});
+		});
+		setCart(cart);
+		setBuild({});
+		renderCategories();
+		updateProgressUI();
+		renderCart();
+	}
+
+	function resetOrderModal() {
+		var formPhase = document.getElementById('order-modal-phase-form');
+		var okPhase = document.getElementById('order-sim-success');
+		var form = document.getElementById('order-sim-form');
+		if (formPhase) formPhase.style.display = 'block';
+		if (okPhase) okPhase.style.display = 'none';
+		if (form) form.reset();
+	}
+
+	function openOrderModal() {
+		var build = getBuild();
+		if (countSelected(build) < REQUIRED.length) return;
+		var modal = document.getElementById('order-modal');
+		var totalEl = document.getElementById('order-modal-build-total');
+		resetOrderModal();
+		totalEl.innerHTML =
+			'Build subtotal<strong>' + window.PCForge.formatPeso(computeBuildSubtotal(build)) + '</strong>';
+		modal.style.display = 'block';
+		document.getElementById('order-sim-name').focus();
+	}
+
+	function closeOrderModal() {
+		document.getElementById('order-modal').style.display = 'none';
+		resetOrderModal();
+	}
+
+	window.addEventListener('pcforge-cart', renderCart);
+	window.addEventListener('pcforge-build', function () {
+		renderCategories();
+		updateProgressUI();
+	});
+
+	document.addEventListener('DOMContentLoaded', function () {
+		document.getElementById('btn-add-build').addEventListener('click', openOrderModal);
+
+		document.getElementById('order-sim-form').addEventListener('submit', function (e) {
+			e.preventDefault();
+			commitBuildToCart();
+			document.getElementById('order-modal-phase-form').style.display = 'none';
+			document.getElementById('order-sim-success').style.display = 'block';
+			window.setTimeout(function () {
+				document.getElementById('order-modal').style.display = 'none';
+				resetOrderModal();
+			}, 2200);
+		});
+
+		document.getElementById('order-modal-close').addEventListener('click', closeOrderModal);
+		document.getElementById('order-modal').addEventListener('click', function (e) {
+			if (e.target === this) closeOrderModal();
+		});
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && document.getElementById('order-modal').style.display === 'block') {
+				closeOrderModal();
+			}
+		});
+
+		document.getElementById('cart-body').addEventListener('click', function (e) {
+			var t = e.target;
+			var inc = t.getAttribute && t.getAttribute('data-cart-inc');
+			var dec = t.getAttribute && t.getAttribute('data-cart-dec');
+			var rem = t.getAttribute && t.getAttribute('data-cart-remove');
+			var cart = getCart().slice();
+			if (inc != null) {
+				var i = +inc;
+				if (cart[i]) {
+					cart[i].qty += 1;
+					setCart(cart);
+					renderCart();
+				}
+			} else if (dec != null) {
+				var j = +dec;
+				if (cart[j] && cart[j].qty > 1) {
+					cart[j].qty -= 1;
+					setCart(cart);
+					renderCart();
+				}
+			} else if (rem != null) {
+				var k = +rem;
+				cart.splice(k, 1);
+				setCart(cart);
+				renderCart();
+			}
+		});
+		renderCategories();
+		updateProgressUI();
+		renderCart();
+	});
+})();
+	</script>
+</body>
+</html>

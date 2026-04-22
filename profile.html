@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Profile | PC Forge</title>
+	<link rel="stylesheet" href="style.css">
+	<script defer src="script.js"></script>
+</head>
+<body>
+	<nav class="navbar">
+		<a href="index.html" class="logo logo-gradient" style="text-decoration:none;">PC Forge</a>
+		<div class="nav-toggle" aria-label="Open navigation" tabindex="0">
+			<span></span><span></span><span></span>
+		</div>
+		<ul class="nav-links nav-auth" data-nav-auth>
+			<li><a href="index.html">Home</a></li>
+			<li><a href="products.html">Products</a></li>
+			<li><a href="index.html#guide">Guide</a></li>
+			<li><a href="services.html">Services</a></li>
+			<li><a href="contact.html">Contact</a></li>
+			<li data-show="guest"><a href="login.html">Login</a></li>
+			<li data-show="user" style="display:none"><a href="profile.html" class="active">Profile</a></li>
+			<li data-show="user" style="display:none"><a href="#" id="nav-logout">Logout</a></li>
+		</ul>
+	</nav>
+
+	<section class="profile-layout">
+		<h1 class="section-title">Your Profile</h1>
+		<div class="profile-card" id="profile-card">
+			<p class="cart-empty">Loading…</p>
+		</div>
+		<p style="text-align:center;margin-top:1.25rem;">
+			<a href="products.html#cart" class="btn btn-small">View cart</a>
+			<a href="products.html" class="btn btn-small" style="margin-left:0.5rem;">Continue shopping</a>
+		</p>
+	</section>
+
+	<footer class="gradient-bg">
+		&copy; 2026 PC Forge Computer Shop. All rights reserved.
+	</footer>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			function esc(s) {
+				return String(s == null ? '' : s)
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/"/g, '&quot;');
+			}
+			if (!window.PCForge.isLoggedIn()) {
+				window.location.href = 'login.html';
+				return;
+			}
+			var user = window.PCForge.getUser();
+			var build = window.PCForge.getBuild();
+			var order = ['gpu', 'ram', 'storage', 'motherboard', 'case', 'psu'];
+			var labels = { gpu: 'GPU', ram: 'RAM', storage: 'Storage', motherboard: 'Motherboard', case: 'Case', psu: 'PSU' };
+			var lines = [];
+			order.forEach(function (key) {
+				var p = build[key];
+				if (p && p.name) {
+					lines.push(
+						'<li><strong>' +
+							labels[key] +
+							':</strong> ' +
+							esc(p.name) +
+							' — ' +
+							window.PCForge.formatPeso(p.price) +
+							'</li>'
+					);
+				}
+			});
+			var buildHtml = lines.length
+				? '<ul class="profile-build-list">' + lines.join('') + '</ul>'
+				: '<p class="cart-empty" style="margin:0;">No parts selected in the builder yet. <a href="products.html">Pick parts</a>.</p>';
+
+			document.getElementById('profile-card').innerHTML =
+				'<dl>' +
+				'<div><dt>Username</dt><dd>' +
+				esc(user.username || '—') +
+				'</dd></div>' +
+				'<div><dt>Email</dt><dd>' +
+				esc(user.email || '—') +
+				'</dd></div>' +
+				'</dl>' +
+				'<h3 style="margin:1.5rem 0 0.5rem;font-size:1.05rem;color:#1a1a2e;">Saved build (simulation)</h3>' +
+				buildHtml +
+				'<p style="margin:1rem 0 0;font-size:0.9rem;color:#5c5c78;">Cart total: <strong>' +
+				window.PCForge.formatPeso(window.PCForge.cartGrandTotal()) +
+				'</strong></p>';
+		});
+	</script>
+</body>
+</html>

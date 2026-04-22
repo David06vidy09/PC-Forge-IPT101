@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Login | PC Forge</title>
+	<link rel="stylesheet" href="style.css">
+	<script defer src="script.js"></script>
+</head>
+<body>
+	<nav class="navbar">
+		<a href="index.html" class="logo logo-gradient" style="text-decoration:none;">PC Forge</a>
+		<div class="nav-toggle" aria-label="Open navigation" tabindex="0">
+			<span></span><span></span><span></span>
+		</div>
+		<ul class="nav-links nav-auth" data-nav-auth>
+			<li><a href="index.html">Home</a></li>
+			<li><a href="products.html">Products</a></li>
+			<li><a href="index.html#guide">Guide</a></li>
+			<li><a href="services.html">Services</a></li>
+			<li><a href="contact.html">Contact</a></li>
+			<li data-show="guest"><a href="login.html" class="active">Login</a></li>
+			<li data-show="user" style="display:none"><a href="profile.html">Profile</a></li>
+			<li data-show="user" style="display:none"><a href="#" id="nav-logout">Logout</a></li>
+		</ul>
+	</nav>
+
+	<section class="auth-page">
+		<div class="auth-card">
+			<h1>Login</h1>
+			<p style="color:#5c5c78;font-size:0.95rem;margin:0 0 0.5rem;">Demo mode: enter anything to continue. No real authentication.</p>
+			<form id="login-form" autocomplete="off">
+				<label for="login-user">Username</label>
+				<input type="text" id="login-user" name="username" placeholder="Your name">
+
+				<label for="login-email">Email</label>
+				<input type="text" id="login-email" name="email" placeholder="you@email.com">
+
+				<label for="login-pass">Password</label>
+				<input type="password" id="login-pass" name="password" placeholder="(ignored in demo)">
+
+				<button type="submit" class="btn gradient-btn">Sign in</button>
+			</form>
+		</div>
+	</section>
+
+	<footer class="gradient-bg">
+		&copy; 2026 PC Forge Computer Shop. All rights reserved.
+	</footer>
+</body>
+</html>
